@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Memory files (user-specific)
+memory/
+*.json
+*.png
+*.jpg
+
+# Logs
+*.log
+
+# Temp
+tmp/
+temp/
