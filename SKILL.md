@@ -3,9 +3,34 @@ name: openclaw-gf-slg
 description: AI Girlfriend system for OpenClaw with image generation. Use when user wants virtual girlfriend interactions like /gf status, /gf kiss, /gf hug, /gf pet, /gf feed, /gf play, /gf sleep, /gf bath, /gf stats. Supports multiple AI image generation backends (MiniMax, OpenAI, Google) with browser fallback when APIs are not configured. Creates an emotionally engaging virtual girlfriend experience with mood, intimacy, and level systems.
 ---
 
-# openclaw-gf-slg - AI Girlfriend System
+# openclaw-gf-SLG - AI Girlfriend System
 
-Virtual AI girlfriend system with personality, mood tracking, and AI image generation.
+## First-Time Setup (On Install)
+
+When the skill is first used, ask the user these questions:
+
+```
+💕 歡迎來到 AI Girlfriend 系統！
+
+在開始之前，讓我了解一下你的喜好～
+
+1️⃣ 女友風格：
+   A. 蘿莉 (Lolita) - 嬌小可愛
+   B. 御姐 (Mature) - 成熟風韻
+   C. 清純 (Pure) - 清純甜美
+   D. 性感 (Sexy) - 嫵媚動人
+
+2️⃣ 名字：叫什麼？（輸入名字）
+
+3️⃣ 種族：
+   A. 亞洲
+   B. 歐美
+   C. 混血
+
+請回覆，例如：「A，林小雨，A」
+```
+
+Wait for user response, then create the girlfriend with those settings.
 
 ## Quick Start
 
@@ -14,7 +39,7 @@ Virtual AI girlfriend system with personality, mood tracking, and AI image gener
 python3 skills/openclaw-gf-slg/scripts/girlfriend.py
 
 # Interact
-python3 skills/openclaw-gf-slg/scripts/girlfriend.py kiss
+python3 skills/openclaw-gf-SLG/scripts/girlfriend.py kiss
 ```
 
 ## Commands
@@ -48,7 +73,10 @@ State file: `memory/nanami/girlfriend.json`
 ```json
 {
   "girlfriend": {
-    "name": "奈奈美",
+    "name": "用戶選擇的名字",
+    "name_en": "English name",
+    "style": "Lolita|Mature|Pure|Sexy",
+    "race": "Asian|Western|Mixed",
     "stats": {
       "mood": 0-100,
       "hunger": 0-100,
@@ -99,6 +127,28 @@ export GF_IMAGE_API_KEY=your_api_key_here
 | LV4 | 600-999 | Lovers |
 | LV5 | 1000+ | Soulmates |
 
+## Style Configurations
+
+### 蘿莉 (Lolita)
+- Personality: Shy, cute, dependent
+- Appearance: Petite, youthful features, twin tails or short hair
+- Dialogue: Higher pitch, more cute expressions
+
+### 御姐 (Mature)
+- Personality: Confident, protective, sophisticated
+- Appearance: Tall, mature features, elegant posture
+- Dialogue: Lower pitch, confident statements
+
+### 清純 (Pure)
+- Personality: Innocent, sweet, honest
+- Appearance: Natural beauty, simple style, fresh
+- Dialogue: Sincere, gentle expressions
+
+### 性感 (Sexy)
+- Personality: Confident, seductive, playful
+- Appearance: Curvaceous, confident style, smoky eyes
+- Dialogue: Flirty, teasing expressions
+
 ## Browser Image Generation (Fallback)
 
 When no API is configured:
@@ -116,29 +166,22 @@ The skill integrates with OpenClaw's:
 - **browser tool**: Falls back to Gemini web interface
 - **image generation**: When APIs are configured
 
-## Configuration Files
-
-- `skills/openclaw-gf-slg/scripts/girlfriend.py` - Main system
-- `skills/openclaw-gf-slg/scripts/` - Script directory
-- `memory/nanami/girlfriend.json` - State storage
-- `memory/nanami/nanami_*.png` - Generated images
-
 ## Customization
 
-To customize the girlfriend:
+The system is customized during first-time setup:
+- Style determines personality and appearance
+- Name is user-chosen
+- Race determines base appearance
 
-1. Edit `NANAMI` dict in `girlfriend.py`:
-   - `name`: Chinese name
-   - `name_en`: English name
-   - `race`: Asian/Caucasian/etc
-   - `style`: Sexy/Cute/Elegant/etc
-   - `personality`: List of traits
-
-2. Edit `RESPONSES` dict for custom dialogue
-
-3. Edit `EXPRESSION_PROMPTS` for image generation
+Edit `scripts/girlfriend.py` to modify:
+- `RESPONSES` dict for custom dialogue
+- `EXPRESSION_PROMPTS` for image generation
 
 ## Troubleshooting
+
+**First-time setup not working?**
+- Ensure all 3 questions are answered
+- Format should be: "Style, Name, Race" or "A, Name, A"
 
 **State not saving?**
 - Check `memory/nanami/` directory exists
