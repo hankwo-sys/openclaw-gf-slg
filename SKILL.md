@@ -100,9 +100,16 @@ State file: `memory/nanami/girlfriend.json`
 
 ```bash
 # Image API Configuration
-export GF_IMAGE_API=minimax  # minimax, openai, google
+# Options: qwen (recommended for Chinese), minimax, openai, google
+export GF_IMAGE_API=qwen  # qwen, minimax, openai, google
 export GF_IMAGE_API_KEY=your_api_key_here
 ```
+
+#### Qwen API Setup (Recommended for Chinese)
+
+1. Get API key from [Alibaba Cloud Model Studio](https://help.aliyuncs.com/zh/model-studio/)
+2. Use `qwen-image-plus` or `qwen-image` model
+3. Set `GF_IMAGE_API=qwen` and `GF_IMAGE_API_KEY=your_key`
 
 ### Scene Prompts
 

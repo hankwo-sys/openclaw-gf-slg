@@ -8,6 +8,7 @@ Includes first-time setup with customization
 import os
 import json
 import random
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Optional, Dict
@@ -320,7 +321,9 @@ def generate_image(prompt: str, output_path: str) -> Optional[str]:
     # Try API first if configured
     if IMAGE_API_KEY:
         try:
-            if IMAGE_API == 'minimax':
+            if IMAGE_API == 'qwen':
+                return _generate_qwen(prompt, output_path)
+            elif IMAGE_API == 'minimax':
                 return _generate_minimax(prompt, output_path)
             elif IMAGE_API == 'openai':
                 return _generate_openai(prompt, output_path)
@@ -330,6 +333,71 @@ def generate_image(prompt: str, output_path: str) -> Optional[str]:
             print(f"API generation failed: {e}")
     
     # Return placeholder - browser generation needed
+    return None
+
+def _generate_qwen(prompt: str, output_path: str) -> Optional[str]:
+    """Generate using Qwen Image API (Alibaba Cloud)"""
+    try:
+        import requests
+        import base64
+        import time
+        
+        # Qwen API endpoint (Alibaba Cloud Model Studio)
+        url = "https://dashscope.aliyuncs.com/api/v1/services/aigc/text2image/image-synthesis"
+        
+        headers = {
+            "Authorization": f"Bearer {IMAGE_API_KEY}",
+            "Content-Type": "application/json",
+        }
+        
+        data = {
+            "model": "qwen-image-plus",  # or qwen-image
+            "input": {
+                "prompt": prompt
+            },
+            "parameters": {
+                "size": "1024*1024"
+            }
+        }
+        
+        response = requests.post(url, headers=headers, json=data, timeout=60)
+        
+        if response.status_code == 200:
+            result = response.json()
+            
+            # Get async task ID for polling
+            if 'output' in result and 'task_id' in result['output']:
+                task_id = result['output']['task_id']
+                
+                # Poll for result
+                for _ in range(30):  # 30 attempts
+                    time.sleep(2)
+                    status_url = f"https://dashscope.aliyuncs.com/api/v1/tasks/{task_id}"
+                    status_resp = requests.get(status_url, headers=headers, timeout=30)
+                    status_data = status_resp.json()
+                    
+                    if status_data.get('output', {}).get('task_status') == 'SUCCEEDED':
+                        # Download image
+                        image_url = status_data['output']['image_url']
+                        img_resp = requests.get(image_url, timeout=60)
+                        if img_resp.status_code == 200:
+                            with open(output_path, 'wb') as f:
+                                f.write(img_resp.content)
+                            return output_path
+                    elif status_data.get('output', {}).get('task_status') == 'FAILED':
+                        print(f"Qwen image generation failed: {status_data}")
+                        return None
+                
+            # If synchronous response with base64 image
+            if 'output' in result and 'image' in result['output']:
+                img_data = base64.b64decode(result['output']['image'])
+                with open(output_path, 'wb') as f:
+                    f.write(img_data)
+                return output_path
+                
+    except Exception as e:
+        print(f"Qwen API error: {e}")
+    
     return None
 
 def _generate_minimax(prompt: str, output_path: str) -> Optional[str]:
